@@ -4,7 +4,7 @@ import logo from '../../img/logo.jpeg';
 import { useAuth } from '../../auth/AuthContext';
 
 const links = [
-  ['/admin', 'Painel'],
+  ['/admin', 'Painel123'],
   ['/admin/produtos', 'Produtos'],
   ['/admin/estoque', 'Estoque'],
   ['/admin/taxonomias', 'Cadastros'],
