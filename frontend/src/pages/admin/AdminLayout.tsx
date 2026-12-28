@@ -25,6 +25,7 @@ export function AdminLayout() {
           <NavLink key={to} to={to} end={to === '/admin'}>{label}</NavLink>
         ))}
         <button type="button" onClick={() => void logout()}>Sair</button>
+        <p>Versão: {import.meta.env.VITE_VERSION}</p>
       </Side>
       <Content>
         <Outlet />
