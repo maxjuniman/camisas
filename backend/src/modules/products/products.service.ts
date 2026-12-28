@@ -58,6 +58,7 @@ export class ProductsService {
     await this.get(id);
     const slug = await this.uniqueSlug(dto.name, id);
     const product = await this.prisma.$transaction(async (tx) => {
+      const previous = await tx.productStockSize.findMany({ where: { productId: id } });
       await tx.productSize.deleteMany({ where: { productId: id } });
       await tx.productStockSize.deleteMany({ where: { productId: id } });
       return tx.product.update({
@@ -66,7 +67,7 @@ export class ProductsService {
           ...this.data(dto),
           slug,
           sizes: { create: (dto.sizeIds ?? []).map((sizeId) => ({ sizeId })) },
-          stockSizes: { create: this.stockRows(dto) },
+          stockSizes: { create: this.stockRows(dto, previous) },
         },
         include: productInclude,
       });
@@ -279,9 +280,15 @@ export class ProductsService {
     }
   }
 
-  private stockRows(dto: UpsertProductDto) {
-    if (!dto.readyToShip) return [];
-    return (dto.stockSizeIds ?? []).map((sizeId) => ({ sizeId }));
+  // Mantém as quantidades lançadas no estoque; tamanho recém-marcado entra com 1 peça.
+  private stockRows(dto: UpsertProductDto, previous: { sizeId: string; quantity: number }[] = []) {
+    const checked = new Set(dto.readyToShip ? dto.stockSizeIds ?? [] : []);
+    const current = new Map(previous.map((row) => [row.sizeId, row.quantity]));
+    const marked = [...checked].map((sizeId) => ({ sizeId, quantity: Math.max(1, current.get(sizeId) ?? 0) }));
+    const zeroed = previous
+      .filter((row) => row.quantity === 0 && !checked.has(row.sizeId))
+      .map((row) => ({ sizeId: row.sizeId, quantity: 0 }));
+    return [...marked, ...zeroed];
   }
 
   private data(dto: UpsertProductDto) {

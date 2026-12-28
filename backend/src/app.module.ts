@@ -7,7 +7,9 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ProductsModule } from './modules/products/products.module';
 import { ScrapingModule } from './modules/scraping/scraping.module';
+import { StockModule } from './modules/stock/stock.module';
 import { TaxonomiesModule } from './modules/taxonomies/taxonomies.module';
+import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -19,8 +21,10 @@ import { PrismaModule } from './prisma/prisma.module';
     CatalogModule,
     ProductsModule,
     TaxonomiesModule,
+    UsersModule,
     DashboardModule,
     ScrapingModule,
+    StockModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

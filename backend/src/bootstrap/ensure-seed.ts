@@ -48,8 +48,8 @@ export async function ensureSeed(prisma: PrismaClient) {
   const users = await prisma.user.count();
 
   if (users === 0) {
-    if (!email || !password || password.length < 8) {
-      throw new Error('Defina ADMIN_EMAIL e ADMIN_PASSWORD (mínimo de 8 caracteres) para criar o administrador.');
+    if (!email || !password) {
+      throw new Error('Defina ADMIN_EMAIL e ADMIN_PASSWORD para criar o administrador.');
     }
     await prisma.user.create({
       data: {

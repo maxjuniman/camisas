@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { createHash, randomUUID } from 'crypto';
-import { mkdir, unlink, writeFile } from 'fs/promises';
+import { mkdir, unlink } from 'fs/promises';
 import { join } from 'path';
 import sharp from 'sharp';
 import { perceptualHash } from '../../common/phash';
@@ -26,19 +26,13 @@ export class MediaService {
     }
 
     const id = randomUUID();
-    const year = String(new Date().getFullYear());
-    const originalDir = join(this.root(), 'originals', year);
     const derivedDir = join(this.root(), 'derived');
-    await mkdir(originalDir, { recursive: true });
     await mkdir(derivedDir, { recursive: true });
 
-    const extension = meta.format === 'png' ? 'png' : meta.format === 'webp' ? 'webp' : 'jpg';
-    const storageKey = `originals/${year}/${id}.${extension}`;
-    await writeFile(join(this.root(), storageKey), buffer);
-
+    const storageKey = `derived/${id}-1600.webp`;
     const pipeline = sharp(buffer).rotate();
     await Promise.all([
-      pipeline.clone().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 82 }).toFile(join(derivedDir, `${id}-1600.webp`)),
+      pipeline.clone().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 82 }).toFile(join(this.root(), storageKey)),
       pipeline.clone().resize({ width: 480, withoutEnlargement: true }).webp({ quality: 76 }).toFile(join(derivedDir, `${id}-480.webp`)),
     ]);
 

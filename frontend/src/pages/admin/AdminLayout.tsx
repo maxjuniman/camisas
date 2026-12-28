@@ -6,8 +6,10 @@ import { useAuth } from '../../auth/AuthContext';
 const links = [
   ['/admin', 'Painel'],
   ['/admin/produtos', 'Produtos'],
+  ['/admin/estoque', 'Estoque'],
   ['/admin/taxonomias', 'Cadastros'],
   ['/admin/importacao', 'Importação'],
+  ['/admin/usuarios', 'Usuários'],
 ];
 
 export function AdminLayout() {

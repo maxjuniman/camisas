@@ -13,15 +13,15 @@ export class AuthController {
 
   @Post('login')
   @Throttle({ default: { limit: 8, ttl: 60000 } })
-  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
+  async login(@Req() request: Request, @Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
     const result = await this.auth.login(dto);
-    response.cookie('access_token', result.token, cookieOptions());
+    response.cookie('access_token', result.token, cookieOptions(request));
     return { user: result.user };
   }
 
   @Post('logout')
-  logout(@Res({ passthrough: true }) response: Response) {
-    response.clearCookie('access_token', { path: '/' });
+  logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    response.clearCookie('access_token', cookieClearOptions(request));
     return { ok: true };
   }
 
@@ -32,13 +32,18 @@ export class AuthController {
   }
 }
 
-function cookieOptions() {
-  const secure = process.env.COOKIE_SECURE === 'true';
+function cookieOptions(request: Request) {
+  return {
+    ...cookieClearOptions(request),
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+}
+
+function cookieClearOptions(request: Request) {
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
-    secure,
+    secure: request.secure,
     path: '/',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
   };
 }

@@ -12,6 +12,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   if (user) return <Navigate to="/admin" replace />;
@@ -34,7 +35,26 @@ export function LoginPage() {
         <img src={logo} alt={storeConfig.name} />
         <h1>Entrar no painel</h1>
         <Field>E-mail<Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></Field>
-        <Field>Senha<Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} /></Field>
+        <Field>
+          Senha
+          <Password>
+            <PasswordInput
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              autoComplete="current-password"
+            />
+            <Toggle
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => setShowPassword((current) => !current)}
+              aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+            >
+              <Eye off={showPassword} />
+            </Toggle>
+          </Password>
+        </Field>
         {error ? <Notice $kind="error">{error}</Notice> : null}
         <Button type="submit">Entrar</Button>
       </form>
@@ -54,3 +74,38 @@ const Screen = styled.main`
   img { width: 180px; background: ${({ theme }) => theme.white}; }
   input { background: transparent; color: ${({ theme }) => theme.paper}; }
 `;
+
+const Password = styled.span`
+  position: relative;
+  display: block;
+`;
+
+const PasswordInput = styled(Input)`
+  padding-right: 44px;
+`;
+
+const Toggle = styled.button`
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: ${({ theme }) => theme.paper};
+  cursor: pointer;
+`;
+
+function Eye({ off }: { off: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+      {off ? <path d="M4 4l16 16" /> : null}
+    </svg>
+  );
+}

@@ -12,7 +12,9 @@ import { LoginPage } from './pages/admin/LoginPage';
 import { ProductFormPage } from './pages/admin/ProductFormPage';
 import { ProductsPage } from './pages/admin/ProductsPage';
 import { ReviewPage } from './pages/admin/ReviewPage';
+import { StockPage } from './pages/admin/StockPage';
 import { TaxonomiesPage } from './pages/admin/TaxonomiesPage';
+import { UsersPage } from './pages/admin/UsersPage';
 
 export function App() {
   return (
@@ -31,9 +33,11 @@ export function App() {
             <Route path="produtos" element={<ProductsPage />} />
             <Route path="produtos/novo" element={<ProductFormPage />} />
             <Route path="produtos/:id" element={<ProductFormPage />} />
+            <Route path="estoque" element={<StockPage />} />
             <Route path="taxonomias" element={<TaxonomiesPage />} />
             <Route path="importacao" element={<ImportPage />} />
             <Route path="importacao/itens/:id" element={<ReviewPage />} />
+            <Route path="usuarios" element={<UsersPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

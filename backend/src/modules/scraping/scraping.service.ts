@@ -529,7 +529,7 @@ export class ScrapingService implements OnModuleInit {
       availableForOrder: dto.availableForOrder ?? true,
       isFeatured: dto.isFeatured ?? false,
       isLaunch: dto.isLaunch ?? false,
-      readyToShip: dto.readyToShip ?? false,
+      readyToShip: Boolean(dto.readyToShip || item.linkedProduct?.readyToShip),
       availabilityNote: dto.availabilityNote?.trim() ?? '',
       orderNote: dto.orderNote?.trim() ?? '',
       sourceUrl: item.linkedProduct?.sourceUrl ?? item.sourceUrl,
@@ -550,15 +550,20 @@ export class ScrapingService implements OnModuleInit {
         : await tx.product.create({ data: commercial });
 
       await tx.productSize.deleteMany({ where: { productId: saved.id } });
-      await tx.productStockSize.deleteMany({ where: { productId: saved.id } });
       if (dto.sizeIds?.length) {
         await tx.productSize.createMany({
           data: dto.sizeIds.map((sizeId) => ({ productId: saved.id, sizeId })),
         });
       }
       if (dto.readyToShip && dto.stockSizeIds?.length) {
+        // A revisão não apaga o estoque: só acrescenta o que foi marcado.
         await tx.productStockSize.createMany({
-          data: dto.stockSizeIds.map((sizeId) => ({ productId: saved.id, sizeId })),
+          data: dto.stockSizeIds.map((sizeId) => ({ productId: saved.id, sizeId, quantity: 1 })),
+          skipDuplicates: true,
+        });
+        await tx.productStockSize.updateMany({
+          where: { productId: saved.id, sizeId: { in: dto.stockSizeIds }, quantity: 0 },
+          data: { quantity: 1 },
         });
       }
 

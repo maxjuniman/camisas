@@ -52,7 +52,7 @@ O Vite publica o site em `http://localhost:5173` e encaminha `/api` e `/media` p
 
 O `docker-compose.yml` publica o site na porta 8090. A API fica na rede interna do Compose. Imagens ficam no volume `media`.
 
-Neste servidor o endereço `http://167.233.239.13` já aponta para outro site. Esta loja fica em `http://167.233.239.13:8090` para não interromper o que já está publicado.
+O endereço público é `https://kjcamisas.com.br`. O nginx da VPS encaminha esse domínio (e o `www`) para `127.0.0.1:8090`, porque a porta 80 do IP já atende outros sites. Em produção, `WEB_ORIGIN` deve ser `https://kjcamisas.com.br,https://www.kjcamisas.com.br`. O cookie de sessão segue o protocolo da requisição: seguro no domínio HTTPS e válido também no acesso direto pela porta 8090.
 
 ## Atualizar
 

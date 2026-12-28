@@ -28,7 +28,7 @@ export function serializeProduct(product: ProductWithRelations) {
     category: product.category,
     season: product.season,
     sizes: product.sizes.map((item) => item.size),
-    stockSizes: product.stockSizes.map((item) => item.size),
+    stockSizes: product.stockSizes.filter((item) => item.quantity > 0).map((item) => item.size),
     images: product.images.map((image) => ({
       id: image.id,
       url: image.url,
