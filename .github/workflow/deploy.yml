@@ -1,0 +1,103 @@
+
+name: Deploy Camisas
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-camisas-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy na VPS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy na VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" 'bash -se' <<'REMOTE'
+
+          set -Eeuo pipefail
+
+          cd /opt/camisas
+
+          echo "==> Atualizando código"
+
+          git fetch origin main
+          git reset --hard origin/main
+
+          echo "==> Validando Docker Compose"
+
+          docker compose config -q
+
+          echo "==> Verificando banco de dados"
+
+          docker compose exec -T db sh -c \
+            'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+
+          echo "==> Gerando novas imagens"
+
+          docker compose build --pull api web
+
+          echo "==> Atualizando backend e frontend"
+
+          docker compose up -d \
+            --no-deps \
+            --force-recreate \
+            api web
+
+          echo "==> Aguardando inicialização"
+
+          for i in $(seq 1 30); do
+            API_STATUS=$(docker inspect \
+              --format '{{.State.Health.Status}}' \
+              camisas-api-1 2>/dev/null || echo "missing")
+
+            WEB_STATUS=$(docker inspect \
+              --format '{{.State.Status}}' \
+              camisas-web-1 2>/dev/null || echo "missing")
+
+            if [ "$API_STATUS" = "healthy" ] && \
+               [ "$WEB_STATUS" = "running" ]; then
+              echo "==> Deploy concluído com sucesso"
+              docker compose ps
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "ERRO: containers não ficaram saudáveis"
+
+          docker compose ps
+          docker compose logs --tail=100 api web
+
+          exit 1
+
+          REMOTE
